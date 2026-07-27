@@ -1,87 +1,183 @@
 # 🚀 Enterprise AI Search
 
-AI-powered Enterprise Document Search System built with **FastAPI**, **Qdrant**, **Sentence Transformers**, **Groq Llama 3.3**, and **Retrieval-Augmented Generation (RAG)**.
+> AI-powered Enterprise Document Search System built with **FastAPI**, **Qdrant Vector Database**, **Sentence Transformers**, and **Groq LLM**.
 
-## ✨ Features
-
-- 📄 Upload documents (TXT, PDF, DOCX, XLSX)
-- 🔍 Semantic document search
-- 🤖 AI-powered chat over uploaded documents
-- 🧠 Conversation memory
-- 📚 Source citation (file name + chunk + score)
-- ⚡ FastAPI REST API
-- 🗄️ Qdrant Vector Database
-- 🧩 Sentence Transformers embeddings
-- 🚀 Groq LLM integration
+![Python](https://img.shields.io/badge/Python-3.13-blue)
+![FastAPI](https://img.shields.io/badge/FastAPI-REST_API-green)
+![Qdrant](https://img.shields.io/badge/Qdrant-Vector_Database-red)
+![Groq](https://img.shields.io/badge/Groq-LLM-orange)
+![License](https://img.shields.io/badge/License-MIT-blue)
 
 ---
 
-## 🏗️ Tech Stack
+# 📖 Overview
 
-- Python
-- FastAPI
-- Qdrant
-- Sentence Transformers
-- Groq API
-- Pydantic
-- Uvicorn
+Enterprise AI Search is an intelligent document search system that allows users to upload documents, index them into a vector database, and ask natural language questions.
+
+The system performs semantic search using Sentence Transformers, retrieves relevant document chunks from Qdrant, and generates accurate answers using Groq LLM.
 
 ---
 
-## 📂 Project Structure
+# ✨ Features
+
+- 📄 Upload TXT documents
+- 📑 Upload PDF documents
+- 📝 Upload DOCX documents
+- 📊 Upload XLSX documents
+- ✂️ Automatic document chunking
+- 🧠 Sentence Transformer embeddings
+- ⚡ Qdrant Vector Search
+- 🤖 Groq LLM integration
+- 💬 Multi-turn Conversation Memory
+- 📚 Source Citation
+- 📈 Similarity Score
+- ⚙️ REST API
+- 📑 Interactive Swagger Documentation
+
+---
+
+# 🏗 Architecture
+
+```text
+                 User
+                  │
+                  ▼
+          FastAPI REST API
+                  │
+        ┌─────────┴─────────┐
+        │                   │
+        ▼                   ▼
+ Document Upload      AI Chat Request
+        │                   │
+        ▼                   ▼
+ Document Processor    Conversation Memory
+        │
+        ▼
+ Chunking
+        │
+        ▼
+ Sentence Transformers
+        │
+        ▼
+ Qdrant Vector Database
+        │
+        ▼
+ Relevant Context
+        │
+        ▼
+ Groq LLM
+        │
+        ▼
+ Final AI Answer
+```
+
+---
+
+# 🛠 Tech Stack
+
+| Technology            | Purpose              |
+| --------------------- | -------------------- |
+| Python                | Programming Language |
+| FastAPI               | REST API             |
+| Qdrant                | Vector Database      |
+| Sentence Transformers | Embeddings           |
+| Groq                  | Large Language Model |
+| Docker                | Containerization     |
+| Uvicorn               | ASGI Server          |
+| Pydantic              | Data Validation      |
+
+---
+
+# 📂 Project Structure
+
+```text
+enterprise-ai-search/
 
 backend/
-├── api/
-├── document_processor/
-├── embeddings/
-├── llm/
-├── schemas/
-├── services/
-├── vector_store/
-└── main.py
+│
+├── app/
+│   ├── api/
+│   ├── document_processor/
+│   ├── embeddings/
+│   ├── llm/
+│   ├── schemas/
+│   ├── services/
+│   ├── vector_store/
+│   └── main.py
+│
+tests/
+│
+uploads/
+│
+README.md
+requirements.txt
+```
 
 ---
 
-## 🚀 Installation
+# ⚙️ Installation
+
+## Clone Repository
 
 ```bash
 git clone https://github.com/Javohirxon04/enterprise-ai-search.git
+
 cd enterprise-ai-search
 ```
 
-Create virtual environment:
+## Create Virtual Environment
 
 ```bash
 python -m venv venv
 ```
 
-Activate:
-
-Windows:
+Windows
 
 ```bash
 venv\Scripts\activate
 ```
 
-Install dependencies:
+Linux
+
+```bash
+source venv/bin/activate
+```
+
+---
+
+## Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Create `.env`
+---
 
-```env
-GROQ_API_KEY=your_api_key
+## Run Qdrant
+
+```bash
+docker run -p 6333:6333 qdrant/qdrant
 ```
 
-Run the server:
+---
+
+## Configure Environment
+
+Create a `.env` file.
+
+```env
+GROQ_API_KEY=YOUR_API_KEY
+```
+
+---
+
+## Run Application
 
 ```bash
 uvicorn backend.app.main:app --reload
 ```
 
-Open:
+Swagger UI
 
 ```
 http://127.0.0.1:8000/docs
@@ -89,47 +185,30 @@ http://127.0.0.1:8000/docs
 
 ---
 
-## 📡 API Endpoints
+# 📡 API Endpoints
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | /upload | Upload document |
-| POST | /search | Semantic search |
-| POST | /chat | Chat with documents |
-| GET | /documents | List uploaded documents |
-| DELETE | /documents | Delete documents |
-| GET | /chat/history/{conversation_id} | Get conversation history |
-| DELETE | /chat/history/{conversation_id} | Clear conversation history |
-
----
-
-## 🧠 Architecture
-
-User
-
-↓
-
-FastAPI
-
-↓
-
-Sentence Transformers
-
-↓
-
-Qdrant
-
-↓
-
-Groq LLM
-
-↓
-
-Answer + Sources
+| Method | Endpoint           | Description          |
+| ------ | ------------------ | -------------------- |
+| POST   | /upload            | Upload document      |
+| POST   | /search            | Semantic Search      |
+| POST   | /chat              | AI Chat              |
+| GET    | /chat/history/{id} | Conversation History |
+| DELETE | /chat/history/{id} | Clear History        |
+| GET    | /documents         | List Documents       |
+| DELETE | /documents         | Delete Documents     |
 
 ---
 
-## 📌 Example Response
+# 🔍 Example Chat Request
+
+```json
+{
+  "conversation_id": "javohir",
+  "question": "What is Machine Learning?"
+}
+```
+
+Response
 
 ```json
 {
@@ -138,7 +217,7 @@ Answer + Sources
     {
       "file_name": "enterprise_ai_search.txt",
       "chunk_id": 1,
-      "score": 0.4988
+      "score": 0.49
     }
   ]
 }
@@ -146,20 +225,41 @@ Answer + Sources
 
 ---
 
-## 📈 Future Improvements
+# 📸 Screenshots
 
-- React Frontend
-- Authentication
-- Streaming responses
-- Hybrid Search (BM25 + Vector Search)
-- Docker Compose
-- Kubernetes Deployment
+Coming Soon
+
+- Swagger UI
+- Upload API
+- Search API
+- Chat API
 
 ---
 
-## 👨‍💻 Author
+# 🚀 Future Improvements
+
+- Authentication
+- PostgreSQL Memory
+- Hybrid Search (BM25 + Vector Search)
+- Reranking
+- React Frontend
+- Docker Compose
+- CI/CD
+- Deployment
+- Multi-user Support
+
+---
+
+# 👨‍💻 Author
 
 **Javohirxon Bashirov**
 
-GitHub:
+GitHub
+
 https://github.com/Javohirxon04
+
+---
+
+# ⭐ Support
+
+If you like this project, please consider giving it a ⭐ on GitHub.
