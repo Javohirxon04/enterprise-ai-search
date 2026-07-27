@@ -5,10 +5,18 @@ from dataclasses import dataclass, field
 class Document:
     """
     Represents a parsed document.
-
-    Every file (PDF, Word, Excel, TXT...) is converted
-    into this unified structure.
     """
 
+    content: str
+    metadata: dict = field(default_factory=dict)
+
+
+@dataclass
+class Chunk:
+    """
+    Represents a chunk of a document.
+    """
+
+    id: int
     content: str
     metadata: dict = field(default_factory=dict)
