@@ -7,33 +7,45 @@ from backend.app.vector_store.qdrant_service import QdrantService
 class IndexingService:
     """
     Complete indexing pipeline:
-    File -> Document -> Chunks -> Embeddings -> Qdrant
+    File -> Documents -> Chunks -> Embeddings -> Qdrant
     """
 
-    def __init__(self):
+    def __init__(self, collection_name="documents"):
         self.processor = DocumentProcessor()
         self.chunker = Chunker()
         self.embedding = EmbeddingService()
-        self.qdrant = QdrantService()
+        self.qdrant = QdrantService(collection_name=collection_name)
 
         self.qdrant.create_collection()
 
-    def index_document(self, file_path: str):
-        document = self.processor.load(file_path)
+    def index_document(self, file_path: str, department: str = "general"):
 
-        chunks = self.chunker.split(document)
+        documents = self.processor.load(file_path)
+
+        # Agar bitta Document bo'lsa listga aylantiramiz
+        if not isinstance(documents, list):
+            documents = [documents]
 
         indexed_chunks = []
 
-        for chunk in chunks:
-            vector = self.embedding.embed(chunk.content)
+        for document in documents:
 
-            indexed_chunks.append({
-                "chunk_id": chunk.id,
-                "content": chunk.content,
-                "metadata": chunk.metadata,
-                "vector": vector,
-            })
+            document.metadata["department"] = department
+
+            chunks = self.chunker.split(document)
+
+            for chunk in chunks:
+
+                vector = self.embedding.embed(chunk.content)
+
+                indexed_chunks.append(
+                    {
+                        "chunk_id": chunk.id,
+                        "content": chunk.content,
+                        "metadata": chunk.metadata,
+                        "vector": vector,
+                    }
+                )
 
         self.qdrant.upsert(indexed_chunks)
 

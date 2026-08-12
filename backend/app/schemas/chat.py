@@ -6,6 +6,7 @@ from pydantic import BaseModel
 class ChatRequest(BaseModel):
     conversation_id: str
     question: str
+    department: str | None = None
 
 
 class Source(BaseModel):
