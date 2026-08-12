@@ -1,29 +1,59 @@
+import sqlite3
+from pathlib import Path
+
+DB_PATH = Path("data") / "conversations.db"
+
+
 class ConversationMemory:
     """
-    Simple in-memory conversation storage.
+    SQLite-backed persistent conversation storage.
     """
 
     def __init__(self):
-        self.memory = {}
+        DB_PATH.parent.mkdir(exist_ok=True)
+
+        self.connection = sqlite3.connect(str(DB_PATH), check_same_thread=False)
+
+        self.connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS messages (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                conversation_id TEXT NOT NULL,
+                role TEXT NOT NULL,
+                content TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+            """
+        )
+        self.connection.commit()
 
     def add_message(self, conversation_id: str, role: str, content: str):
-        if conversation_id not in self.memory:
-            self.memory[conversation_id] = []
-
-        self.memory[conversation_id].append(
-            {
-                "role": role,
-                "content": content,
-            }
-        )
+        try:
+            self.connection.execute(
+                "INSERT INTO messages (conversation_id, role, content) VALUES (?, ?, ?)",
+                (conversation_id, role, content),
+            )
+            self.connection.commit()
+        except sqlite3.Error as e:
+            raise RuntimeError(f"Suhbat xabarini saqlashda xatolik yuz berdi: {e}")
 
     def get_history(self, conversation_id: str):
-        return self.memory.get(conversation_id, [])
+        try:
+            rows = self.connection.execute(
+                "SELECT role, content FROM messages WHERE conversation_id = ? ORDER BY id",
+                (conversation_id,),
+            ).fetchall()
+        except sqlite3.Error as e:
+            raise RuntimeError(f"Suhbat tarixini o'qishda xatolik yuz berdi: {e}")
+
+        return [{"role": role, "content": content} for role, content in rows]
 
     def clear(self, conversation_id: str):
-        if conversation_id in self.memory:
-            del self.memory[conversation_id]
-
-    def clear(self, conversation_id: str):
-        if conversation_id in self.memory:
-            del self.memory[conversation_id]
+        try:
+            self.connection.execute(
+                "DELETE FROM messages WHERE conversation_id = ?",
+                (conversation_id,),
+            )
+            self.connection.commit()
+        except sqlite3.Error as e:
+            raise RuntimeError(f"Suhbat tarixini o'chirishda xatolik yuz berdi: {e}")
