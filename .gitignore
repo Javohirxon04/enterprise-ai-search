@@ -14,6 +14,20 @@ __pycache__/
 # Pytest
 .pytest_cache/
 
+# Persistent suhbat tarixi (runtime ma'lumot, kodga aloqasi yo'q)
+data/
+
+# Foydalanuvchi tomonidan yuklangan hujjatlar (runtime ma'lumot,
+# ba'zan shaxsiy fayllar bo'lishi mumkin — repo'ga tushmasligi kk)
+uploads/*
+!uploads/.gitkeep
+
+# Frontend (o'z .gitignore'iga ega, lekin root darajada tasodifan
+# noto'g'ri joyda ishga tushirilgan npm install qoldiqlari)
+/node_modules/
+/package.json
+/package-lock.json
+
 # OS files
 .DS_Store
 Thumbs.db
