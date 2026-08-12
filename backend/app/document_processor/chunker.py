@@ -1,40 +1,38 @@
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
 from backend.app.document_processor.models import Document, Chunk
 
 
 class Chunker:
-    """
-    Splits a document into smaller chunks.
-    """
 
-    def __init__(self, chunk_size: int = 500, overlap: int = 100):
-        self.chunk_size = chunk_size
-        self.overlap = overlap
+    def __init__(self):
+        self.splitter = RecursiveCharacterTextSplitter(
+            chunk_size=1000,
+            chunk_overlap=200,
+            separators=[
+                "\n\n",
+                "\n",
+                ". ",
+                "! ",
+                "? ",
+                " ",
+                ""
+            ],
+        )
 
-    def split(self, document: Document) -> list[Chunk]:
+    def split(self, document: Document):
 
-        text = document.content
+        texts = self.splitter.split_text(document.content)
 
         chunks = []
 
-        start = 0
-        chunk_id = 1
-
-        while start < len(text):
-
-            end = start + self.chunk_size
-
-            chunk_text = text[start:end]
-
+        for index, text in enumerate(texts, start=1):
             chunks.append(
                 Chunk(
-                    id=chunk_id,
-                    content=chunk_text,
-                    metadata=document.metadata.copy()
+                    id=index,
+                    content=text,
+                    metadata=document.metadata.copy(),
                 )
             )
-
-            chunk_id += 1
-
-            start += self.chunk_size - self.overlap
 
         return chunks
