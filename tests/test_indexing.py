@@ -1,13 +1,29 @@
 from backend.app.services.indexing_service import IndexingService
 
-service = IndexingService()
 
-results = service.index_document("documents/sample.txt")
+def test_index_document_returns_chunks_with_vectors(qdrant_collection):
+    service = IndexingService(collection_name=qdrant_collection)
 
-print(f"Total indexed chunks: {len(results)}")
+    results = service.index_document("documents/sample.txt")
 
-for item in results:
-    print("=" * 50)
-    print(f"Chunk ID: {item['chunk_id']}")
-    print(item["content"])
-    print(f"Vector size: {len(item['vector'])}")
+    assert len(results) >= 1
+
+    for item in results:
+        assert item["content"].strip() != ""
+        assert len(item["vector"]) == 384
+
+
+def test_index_document_tags_department_metadata(qdrant_collection):
+    service = IndexingService(collection_name=qdrant_collection)
+
+    results = service.index_document("documents/sample.txt", department="Finance")
+
+    assert all(item["metadata"]["department"] == "Finance" for item in results)
+
+
+def test_index_document_defaults_department_to_general(qdrant_collection):
+    service = IndexingService(collection_name=qdrant_collection)
+
+    results = service.index_document("documents/sample.txt")
+
+    assert all(item["metadata"]["department"] == "general" for item in results)

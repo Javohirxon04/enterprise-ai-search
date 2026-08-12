@@ -1,30 +1,19 @@
-from pathlib import Path
+import pytest
 
-from backend.app.document_processor.models import Document
-from backend.app.document_processor.readers.base_reader import BaseReader
+from backend.app.document_processor.readers.txt_reader import TxtReader
 
 
-class TxtReader(BaseReader):
-    """
-    Reads plain text (.txt) files.
-    """
+def test_read_returns_document_with_content_and_metadata(tmp_path):
+    file_path = tmp_path / "sample.txt"
+    file_path.write_text("Salom, bu test faylidir.", encoding="utf-8")
 
-    def read(self, file_path: str) -> Document:
+    document = TxtReader().read(str(file_path))
 
-        path = Path(file_path)
+    assert document.content == "Salom, bu test faylidir."
+    assert document.metadata["file_name"] == "sample.txt"
+    assert document.metadata["file_type"] == ".txt"
 
-        if not path.exists():
-            raise FileNotFoundError(f"File not found: {file_path}")
 
-        text = path.read_text(encoding="utf-8")
-
-        metadata = {
-            "file_name": path.name,
-            "file_type": path.suffix,
-            "file_path": str(path)
-        }
-
-        return Document(
-            content=text,
-            metadata=metadata
-        )
+def test_read_missing_file_raises():
+    with pytest.raises(FileNotFoundError):
+        TxtReader().read("documents/does_not_exist.txt")
