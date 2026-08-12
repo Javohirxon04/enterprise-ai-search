@@ -236,17 +236,25 @@ Coming Soon
 
 ---
 
-# 🚀 Future Improvements
+# ✅ Done
 
-- Authentication
-- PostgreSQL Memory
 - Hybrid Search (BM25 + Vector Search)
-- Reranking
+- Persistent Chat Memory (SQLite)
 - React Frontend
 - Docker Compose
-- CI/CD
-- Deployment
-- Multi-user Support
+- CI/CD (GitHub Actions, with a Qdrant service container)
+- Department-based access filtering *(soft — client-declared, not real authentication; see below)*
+
+# 🚀 Future Improvements
+
+- Real Authentication (login + JWT) — the current department filter trusts the
+  client to declare its own department and does not verify identity. It is
+  useful for organizing search by team, but it is **not** a security boundary.
+- PostgreSQL/Redis for conversation memory (currently SQLite — fine for
+  single-instance deployments, not for horizontally-scaled ones)
+- Reranking (cross-encoder) for even sharper top results
+- Production deployment (cloud hosting, HTTPS, secrets management)
+- Multi-user support (accounts, per-user conversation history)
 
 ---
 
