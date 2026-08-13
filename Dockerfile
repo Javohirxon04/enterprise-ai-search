@@ -3,6 +3,15 @@ FROM python:3.13-slim
 WORKDIR /app
 
 COPY requirements.txt .
+
+# sentence-transformers PyTorch'ga bog'liq. PyPI'dan oddiy o'rnatilsa, pip
+# odatda GPU (CUDA) uchun mo'ljallangan katta PyTorch nusxasini yuklaydi
+# (700MB+), garchi bu serverda GPU bo'lmasa ham — bu kichik xotirali
+# platformalarda (masalan Render Free) xotira yetishmovchiligiga olib keladi.
+# Shuning uchun avval faqat CPU uchun mo'ljallangan, ancha kichik nusxasini
+# alohida o'rnatamiz — shunda pastdagi qator uni qayta katta versiya bilan
+# almashtirmaydi.
+RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY backend ./backend
