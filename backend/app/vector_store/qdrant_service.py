@@ -1,7 +1,5 @@
-import os
 import uuid
 
-from qdrant_client import QdrantClient
 from qdrant_client.models import (
     Distance,
     VectorParams,
@@ -11,14 +9,12 @@ from qdrant_client.models import (
     MatchValue,
 )
 
+from backend.app.vector_store.client_factory import build_qdrant_client
+
 
 class QdrantService:
     def __init__(self, collection_name="documents"):
-        self.client = QdrantClient(
-            host=os.getenv("QDRANT_HOST", "localhost"),
-            port=int(os.getenv("QDRANT_PORT", "6333")),
-        )
-
+        self.client = build_qdrant_client()
         self.collection_name = collection_name
 
     def create_collection(self):

@@ -1,9 +1,9 @@
-import os
 from types import SimpleNamespace
 
-from qdrant_client import QdrantClient
 from qdrant_client.models import Filter, FieldCondition, MatchValue
 from rank_bm25 import BM25Okapi
+
+from backend.app.vector_store.client_factory import build_qdrant_client
 
 # Xodimlar kabi qisqa, bir-biriga juda o'xshash struktura yozuvlarida
 # semantik (vektor) o'xshashlik farqi juda kichik bo'ladi (0.30-0.34 oralig'ida),
@@ -15,11 +15,7 @@ CORPUS_SCROLL_BATCH = 256
 
 class SearchService:
     def __init__(self, collection_name="documents"):
-        self.client = QdrantClient(
-            host=os.getenv("QDRANT_HOST", "localhost"),
-            port=int(os.getenv("QDRANT_PORT", "6333")),
-        )
-
+        self.client = build_qdrant_client()
         self.collection_name = collection_name
 
     def search(self, query_vector, query_text=None, limit=5, department=None):
