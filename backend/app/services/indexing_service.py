@@ -1,6 +1,6 @@
 from backend.app.document_processor.service import DocumentProcessor
 from backend.app.document_processor.chunker import Chunker
-from backend.app.embeddings.embedding_service import EmbeddingService
+from backend.app.embeddings.embedding_service import embedding_service
 from backend.app.vector_store.qdrant_service import QdrantService
 
 
@@ -13,7 +13,7 @@ class IndexingService:
     def __init__(self, collection_name="documents"):
         self.processor = DocumentProcessor()
         self.chunker = Chunker()
-        self.embedding = EmbeddingService()
+        self.embedding = embedding_service
         self.qdrant = QdrantService(collection_name=collection_name)
 
         self.qdrant.create_collection()

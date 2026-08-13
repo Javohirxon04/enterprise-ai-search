@@ -1,14 +1,13 @@
 from fastapi import APIRouter, HTTPException
 
 from backend.app.schemas.chat import ChatRequest, ChatResponse, Source
-from backend.app.embeddings.embedding_service import EmbeddingService
+from backend.app.embeddings.embedding_service import embedding_service as embedding
 from backend.app.vector_store.search_service import SearchService
 from backend.app.llm.llm_service import LLMService
 from backend.app.services.conversation_memory import ConversationMemory
 
 router = APIRouter()
 
-embedding = EmbeddingService()
 search = SearchService()
 llm = LLMService()
 memory = ConversationMemory()

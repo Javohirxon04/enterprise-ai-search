@@ -22,3 +22,12 @@ class EmbeddingService:
             raise RuntimeError(f"Matnni vektorlashtirishda xatolik yuz berdi: {e}")
 
         return embedding.tolist()
+
+
+# Modul darajasidagi yagona nusxa (singleton). Model (SentenceTransformer)
+# xotirada bir necha yuz MB joy egallaydi — agar har bir router o'zining
+# EmbeddingService() nusxasini yaratsa, model bir necha marta xotiraga
+# yuklanadi (masalan search.py, chat.py, upload.py alohida-alohida).
+# Shu bitta nusxani import qilib ishlatish orqali model faqat bir marta
+# yuklanadi va barcha joylarda baham ko'riladi.
+embedding_service = EmbeddingService()

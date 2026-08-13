@@ -1,12 +1,11 @@
 from fastapi import APIRouter, HTTPException
 
 from backend.app.schemas.search import SearchRequest, SearchResponse
-from backend.app.embeddings.embedding_service import EmbeddingService
+from backend.app.embeddings.embedding_service import embedding_service
 from backend.app.vector_store.search_service import SearchService
 
 router = APIRouter()
 
-embedding_service = EmbeddingService()
 search_service = SearchService()
 
 
